@@ -1,0 +1,37 @@
+Building FritzMonitor for Linux
+===============================
+
+Release package
+---------------
+
+With Docker or Podman, run from the repository root:
+
+    ./debian/build-release.sh
+
+This builds and tests in an Ubuntu 24.04 container, the base of Linux Mint
+22.3, and writes the `.deb` to `dist/linux-mint-22.3/`. Do not release a package
+built directly on a newer system: it may not start on Mint 22.3.
+
+GitHub Actions builds the same package for releases, see updates/README.md.
+
+Development build
+-----------------
+
+    sudo apt install build-essential cmake dpkg-dev libssl-dev libdbus-1-dev \
+        libsecret-1-dev qt6-base-dev qt6-svg-dev gnome-keyring desktop-file-utils
+    cmake -S . -B build/linux-debug -DFRITZMONITOR_BUILD_QT_APP=ON
+    cmake --build build/linux-debug --parallel
+    ctest --test-dir build/linux-debug --output-on-failure
+
+Add `-DFRITZMONITOR_BUILD_DEB=ON` to build the package as well. Without
+`gnome-keyring`, CMake skips the keyring test, which otherwise runs against a
+throwaway keyring on a private session bus.
+
+What the package installs
+-------------------------
+
+`/usr/bin/FritzMonitor`, a menu entry that also handles `tel:` links, and an
+autostart entry. It also adds the update source to apt; `apt purge` removes it,
+`apt remove` does not. Installing does not start the app. Imported contacts in
+`~/.local/share/FritzMonitor/` stay when the package is removed; choose
+Contacts > Forget Imported Contacts first to delete them.

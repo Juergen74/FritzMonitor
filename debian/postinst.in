@@ -1,0 +1,14 @@
+#!/bin/sh
+# Adds FritzMonitor's update source to apt, so new versions come through the Update
+# Manager. Written only when the file is missing: a user who turned the source off in
+# Software Sources (which comments the line out) keeps it off.
+set -e
+
+if [ "$1" = configure ] && [ ! -e "@APT_SOURCE_LIST@" ] && [ -d /etc/apt/sources.list.d ]; then
+    cat > "@APT_SOURCE_LIST@" <<'LIST'
+# FritzMonitor (@REPO_URL@), added by the fritzmonitor
+# package. Removed again by "apt purge fritzmonitor".
+deb [arch=@APT_ARCH@ signed-by=@APT_KEYRING@] @SITE_URL@ @APT_SUITE@ @APT_COMPONENT@
+LIST
+    chmod 644 "@APT_SOURCE_LIST@"
+fi

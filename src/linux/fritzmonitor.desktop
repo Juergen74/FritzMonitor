@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FritzMonitor
+Comment=Show incoming FRITZ!Box calls in the system tray
+Comment[de]=Eingehende FRITZ!Box-Anrufe im Benachrichtigungsfeld anzeigen
+Exec=/usr/bin/FritzMonitor %u
+TryExec=/usr/bin/FritzMonitor
+Icon=fritzmonitor
+Terminal=false
+Categories=Network;Telephony;
+MimeType=x-scheme-handler/tel;

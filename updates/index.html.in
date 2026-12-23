@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FritzMonitor for macOS and Linux</title>
+<link rel="icon" href="icon.png">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { margin-bottom: .2rem; }
+  code { background: #f2f2f2; padding: .1rem .3rem; border-radius: 4px; }
+  .button { display: inline-block; background: #1f6fd0; color: #fff; padding: .6rem 1.1rem; border-radius: 6px; text-decoration: none; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { body { background: #1e1e1e; color: #ddd; } code { background: #2c2c2c; } a { color: #78aeed; } a.button { color: #fff; } }
+</style>
+</head>
+<body>
+<img src="icon.png" width="96" height="96" alt="">
+<h1>FritzMonitor</h1>
+<p>Shows who is calling your landline through a FRITZ!Box, in the macOS menu bar or the
+Linux system tray.</p>
+
+<h2>Linux Mint and Ubuntu</h2>
+<p><a class="button" href="fritzmonitor_latest_@ARCH@.deb">Download for Linux (@LINUX_VERSION@)</a></p>
+<p>For Linux Mint 22.3 and Ubuntu 24.04 or newer (64-bit). Open the downloaded file and
+click <b>Install Package</b>. New versions then arrive through the Update Manager.
+<code>sudo apt purge fritzmonitor</code> removes the app and its update source.</p>
+
+<h2>Mac</h2>
+<p><a class="button" href="@MAC_ZIP@">Download for Mac (@MAC_VERSION@)</a></p>
+<p>For macOS 13 or newer. Open the downloaded file, move <b>FritzMonitor</b> to the
+<b>Applications</b> folder and open it there. Apple has not checked this app, so macOS
+blocks it the first time: go to <b>System Settings &gt; Privacy &amp; Security</b> and
+choose <b>Open Anyway</b>. FritzMonitor then looks for new versions itself.</p>
+
+<p><a href="@REPO_URL@">Help, source code and bug reports on GitHub</a></p>
+</body>
+</html>

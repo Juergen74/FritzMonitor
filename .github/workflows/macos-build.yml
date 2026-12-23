@@ -1,0 +1,45 @@
+name: macOS build
+
+# Compiles the menu bar app and runs the core tests on macOS, because the
+# Mac code cannot be built on Linux. macOS minutes count ten times against
+# the private repository's Actions quota, so this only runs for changes to
+# the Mac or core code, or by hand.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/macos/**"
+      - "src/core/**"
+      - "CMakeLists.txt"
+      - "updates/make-appcast.py"
+      - "updates/test-mac-update.sh"
+      - ".github/workflows/macos-build.yml"
+
+jobs:
+  build:
+    # std::jthread and std::stop_token need the libc++ of Xcode 26.
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: xcodebuild -version
+
+      - name: Build and test
+        run: src/macos/build-release.sh dist/macos
+
+      - name: Check the app bundle
+        run: |
+          plutil -lint dist/macos/build/FritzMonitor.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" \
+            dist/macos/build/FritzMonitor.app/Contents/Info.plist
+
+      - name: Let the app update itself (throwaway key)
+        run: updates/test-mac-update.sh dist/macos/build/FritzMonitor.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fritzmonitor-macos
+          path: dist/macos/FritzMonitor-*-macos.zip
+          if-no-files-found: error

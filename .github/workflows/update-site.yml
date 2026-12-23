@@ -1,0 +1,70 @@
+name: Update site
+
+# Publishes https://juergen74.github.io/FritzMonitor/ (updates/build-site.sh): the
+# download page, the APT repository for Linux and the update list for the Mac app, made
+# from the files attached to the GitHub releases. Runs when the Release workflow has
+# finished for a v* tag; can also be started by hand (Run workflow, branch main) to
+# publish again. It runs on main, not on the tag, because the github-pages environment
+# only lets main deploy.
+# Setup: updates/README.md.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y apt-utils
+
+      - name: Download the files of all releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir releases
+          gh release list --exclude-drafts --exclude-pre-releases --limit 100 \
+              --json tagName --jq '.[].tagName' \
+            | while read -r tag; do
+                gh release download "$tag" --dir releases --skip-existing \
+                  --pattern 'fritzmonitor_*_amd64.deb' --pattern 'FritzMonitor-*-macos.zip' \
+                  || echo "No files in $tag"
+              done
+          ls -l releases
+
+      - name: Build the signed site
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          MAC_UPDATE_KEY: ${{ secrets.MAC_UPDATE_KEY }}
+        run: updates/build-site.sh releases site
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v5

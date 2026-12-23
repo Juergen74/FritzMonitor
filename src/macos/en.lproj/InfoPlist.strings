@@ -1,0 +1,2 @@
+/* English texts that macOS reads from Info.plist. */
+"NSContactsUsageDescription" = "FritzMonitor uses your contacts to identify incoming callers.";
